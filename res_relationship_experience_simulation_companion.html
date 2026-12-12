@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="alabaster">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RES — Relationship Experience Simulation | Inner Work Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & PALETTES (Alabaster, Dusk, Sandstone)
+       ========================================================================= */
+    :root,
+    [data-theme="alabaster"] {
+      --bg-page: #F7F4EE;
+      --bg-card: #FCFBF8;
+      --bg-surface: #EFECE4;
+      --bg-sticky: rgba(247, 244, 238, 0.92);
+      --ink-primary: #252422;
+      --ink-secondary: #58544E;
+      --ink-muted: #726C63;
+      --accent-primary: #456251;
+      --accent-primary-soft: rgba(69, 98, 81, 0.12);
+      --accent-secondary: #A65A42;
+      --accent-secondary-soft: rgba(166, 90, 66, 0.12);
+      --border-soft: #E1DBD0;
+      --border-strong: #C9C0B0;
+      --qr-dark: #252422;
+      --qr-light: #FCFBF8;
+      --shadow-card: 0 6px 24px rgba(37, 36, 34, 0.04);
+    }
+
+    [data-theme="dusk"] {
+      --bg-page: #181A20;
+      --bg-card: #20232B;
+      --bg-surface: #282C36;
+      --bg-sticky: rgba(24, 26, 32, 0.92);
+      --ink-primary: #F4EFE6;
+      --ink-secondary: #C8C1B4;
+      --ink-muted: #9D9587;
+      --accent-primary: #89AD98;
+      --accent-primary-soft: rgba(137, 173, 152, 0.16);
+      --accent-secondary: #D48A70;
+      --accent-secondary-soft: rgba(212, 138, 112, 0.16);
+      --border-soft: #343946;
+      --border-strong: #4A5163;
+      --qr-dark: #F4EFE6;
+      --qr-light: #20232B;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="sand"] {
+      --bg-page: #EFE7D9;
+      --bg-card: #F8F3EA;
+      --bg-surface: #E5DCCB;
+      --bg-sticky: rgba(239, 231, 217, 0.93);
+      --ink-primary: #2B2118;
+      --ink-secondary: #5C4B3B;
+      --ink-muted: #7A6653;
+      --accent-primary: #8C4A32;
+      --accent-primary-soft: rgba(140, 74, 50, 0.13);
+      --accent-secondary: #4E5E4F;
+      --accent-secondary-soft: rgba(78, 94, 79, 0.13);
+      --border-soft: #D6C9B5;
+      --border-strong: #BFAEA0;
+      --qr-dark: #2B2118;
+      --qr-light: #F8F3EA;
+      --shadow-card: 0 6px 24px rgba(43, 33, 24, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .serif-heading {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.18;
+    }
+
+    .page-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 84px;
+    }
+
+    @media (min-width: 640px) {
+      .page-shell {
+        padding: 28px 22px 92px;
+      }
+    }
+
+    .stack-xs > * + * { margin-top: 6px; }
+    .stack-sm > * + * { margin-top: 10px; }
+    .stack-md > * + * { margin-top: 16px; }
+    .stack-lg > * + * { margin-top: 24px; }
+
+    .row-gap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    .surface-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+    }
+
+    .muted-note {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .soft-caption {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       2. TOP BAR & NAVIGATION
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      color: var(--ink-primary);
+      text-align: left;
+    }
+
+    .step-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .step-pill.active {
+      background: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       3. OPENING HERO & AMALGAMATED EMBLEM
+       ========================================================================= */
+    .opening-hero {
+      min-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 14px;
+    }
+
+    .fused-logo-svg {
+      width: 210px;
+      height: 170px;
+      margin-bottom: 10px;
+    }
+
+    .opening-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .opening-res-wordmark {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(46px, 8vw, 68px);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.04;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .opening-subtitle {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .opening-imprint {
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+    }
+
+    .opening-ethos {
+      margin: 10px 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       4. BUTTONS, FORM CONTROLS & GRIDS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-secondary {
+      background-color: var(--accent-secondary);
+      color: #FFFFFF;
+      border-color: var(--accent-secondary);
+    }
+
+    .btn-ghost {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-soft);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .field-grid.two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .text-input,
+    .number-input,
+    .textarea-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .textarea-input {
+      min-height: 74px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .text-input:focus,
+    .number-input:focus,
+    .textarea-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      font-weight: 600;
+    }
+
+    .swatch-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .avatar-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .avatar-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .avatar-btn.selected-a {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .avatar-btn.selected-b {
+      border-color: var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       5. GAMEPLAY, RESPONSE CHOICES, SECOND TAKE & SUPPORT TOOLS
+       ========================================================================= */
+    .chapter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .chapter-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .chapter-btn.active {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      color: var(--ink-primary);
+    }
+
+    .chapter-btn .ch-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chapter-btn .ch-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .round-dots {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .round-dots {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+
+    .round-num-btn {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .round-num-btn.logged {
+      border-color: var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .round-num-btn.current {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .choice-btn.picked {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      font-weight: 500;
+    }
+
+    .support-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .support-chip-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .support-move-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .support-move-btn.active {
+      border-color: var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+    }
+
+    .rating-slider {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+    }
+
+    .score-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .metric-box {
+      padding: 16px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+    }
+
+    .metric-val {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .qr-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .qr-frame {
+      padding: 10px;
+      border-radius: 14px;
+      background-color: var(--qr-light);
+      border: 1px solid var(--border-soft);
+      line-height: 0;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       6. DIGITAL-NATIVE FIELD GUIDE STYLES
+       ========================================================================= */
+    .guide-sticky-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background-color: var(--bg-sticky);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .guide-jump-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .guide-jump-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-card);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guide-jump-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .guide-jump-btn.active {
+      background-color: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--ink-primary);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .accordion-chevron {
+      font-size: 12px;
+      color: var(--ink-muted);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .guide-item-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .guide-item-grid.two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .guide-prompt-quote {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    .bookmark-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-card);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bookmark-btn.bookmarked {
+      border-color: var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+    }
+
+    .shadowmend-box {
+      border-left: 3.5px solid var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--ink-primary);
+      color: var(--bg-card);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="page-shell" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /* =======================================================================
+         CONSTANTS & DOMAIN DATA (12 Scenarios Across 3 Chapters + Support Moves)
+         ======================================================================= */
+      const STORAGE_KEY = "res_inner_work_lab_guide_v1";
+
+      const THEMES = [
+        { id: "alabaster", label: "Alabaster", dots: ["#F7F4EE", "#456251", "#A65A42"] },
+        { id: "dusk", label: "Dusk", dots: ["#181A20", "#89AD98", "#D48A70"] },
+        { id: "sand", label: "Sandstone", dots: ["#EFE7D9", "#8C4A32", "#4E5E4F"] }
+      ];
+
+      const EMBLEMS = [
+        {
+          id: "compass",
+          label: "Compass",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>`
+        },
+        {
+          id: "tide",
+          label: "Tide",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 2.5-1.2 4-2"/><path d="M3 16c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 2.5-1.2 4-2"/></svg>`
+        },
+        {
+          id: "lantern",
+          label: "Lantern",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6h6l1.5 3v7.5L15 19H9l-1.5-2.5V9L9 6z"/><path d="M10.5 6V4.5a1.5 1.5 0 0 1 3 0V6"/><line x1="12" y1="11" x2="12" y2="15"/></svg>`
+        },
+        {
+          id: "root",
+          label: "Root",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v16"/><path d="M12 10c-3 0-5-1.8-6-4"/><path d="M12 13c3 0 5-1.8 6-4"/><path d="M12 16c-2.2 1.2-3.8 2.8-4.5 4.5"/><path d="M12 16c2.2 1.2 3.8 2.8 4.5 4.5"/></svg>`
+        },
+        {
+          id: "bridge",
+          label: "Bridge",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17c0-5 3.6-8 8-8s8 3 8 8"/><line x1="3" y1="17" x2="21" y2="17"/><line x1="8" y1="10.5" x2="8" y2="17"/><line x1="16" y1="10.5" x2="16" y2="17"/></svg>`
+        },
+        {
+          id: "horizon",
+          label: "Horizon",
+          svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 14a5 5 0 0 1 10 0"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="6" y1="18" x2="18" y2="18"/></svg>`
+        }
+      ];
+
+      const SUPPORT_MOVES = [
+        {
+          id: "pause-breathe",
+          name: "Pause & Breathe",
+          tag: "Reset",
+          desc: "Take 60 quiet seconds before answering so your reply comes from steadiness rather than heat."
+        },
+        {
+          id: "steelman",
+          name: "Steelman",
+          tag: "Perspective",
+          desc: "State your partner's perspective fairly and charitably—in a way they'd agree is accurate—before adding yours."
+        },
+        {
+          id: "soft-reset",
+          name: "Soft Reset",
+          tag: "Reset",
+          desc: "Restart the sentence calmly: “Let me say that again in a cleaner way...”"
+        },
+        {
+          id: "own-my-half",
+          name: "Own My Half",
+          tag: "Ownership",
+          desc: "Name the part that belongs to you (tone, assumption, timing, avoidance) without waiting for ledger parity."
+        },
+        {
+          id: "name-the-need",
+          name: "Name the Need",
+          tag: "Clarity",
+          desc: "Shift from “You always...” to “What I need right now is...”"
+        },
+        {
+          id: "hold-space",
+          name: "Hold Space",
+          tag: "Listening",
+          desc: "Listen to finish without interrupting, defending, or jumping straight into problem-solving."
+        }
+      ];
+
+      const SCENARIOS = [
+        {
+          id: "s01",
+          code: "01",
+          chapter: "Early Days",
+          chapterRoman: "Chapter I",
+          title: "The Slow Reply",
+          situation: "Plans were left slightly open, and one of you takes hours to reply. Quiet stories start filling in the space.",
+          choices: [
+            "Name the quiet story gently without making it a test.",
+            "Match the slower pace and ask openly how their day is going.",
+            "Give space first, then share what felt slightly uncertain."
+          ],
+          twistA: "A light drizzle settles in mid-morning, making staying in tempting.",
+          twistB: "An old friend texts asking to meet for coffee an hour away.",
+          twistInsight: "What if the delay wasn't indifference—just a full plate or low bandwidth—and your guess was about protecting yourself from disappointment?",
+          prompt: "How do you balance personal pacing with shared curiosity when neither option is wrong?"
+        },
+        {
+          id: "s02",
+          code: "02",
+          chapter: "Early Days",
+          chapterRoman: "Chapter I",
+          title: "Too Much, Too Soon",
+          situation: "Vulnerability or closeness ramps up quickly on a night out or long talk, leaving one person moved and the other slightly winded.",
+          choices: [
+            "Slow the tempo and savour what already landed honestly.",
+            "Check in on comfort and keep depth steady rather than rushed.",
+            "Stay warm while letting ordinary day-to-day rhythm catch up."
+          ],
+          twistA: "A short note arrives the next morning thanking you for the honesty.",
+          twistB: "Quiet space is needed before another deep conversation.",
+          twistInsight: "Intensity can feel like intimacy on day one, yet real closeness is built by how safely you both step back down to normal life.",
+          prompt: "Where do we want warmth and depth, and where do we need steady, ordinary pacing so closeness stays safe?"
+        },
+        {
+          id: "s03",
+          code: "03",
+          chapter: "Early Days",
+          chapterRoman: "Chapter I",
+          title: "The Unspoken Standard",
+          situation: "You hold different ideas of what 'checking in,' 'being consistent,' or 'showing care' looks like early on—neither said the rule aloud.",
+          choices: [
+            "Name what feels good to you as a preference, not a silent scorecard.",
+            "Ask what consistency and care look like in their everyday rhythm.",
+            "Try a low-pressure experiment for a week and check back in."
+          ],
+          twistA: "You realise you were expecting mind-reading on a habit never discussed.",
+          twistB: "Both of you value care, just through very different signals.",
+          twistInsight: "Unspoken expectations turn ordinary habits into silent scorecards. Say the quiet rule out loud before judging the miss.",
+          prompt: "Which expectation am I treating like a shared rule that I haven't actually spoken out loud yet?"
+        },
+        {
+          id: "s04",
+          code: "04",
+          chapter: "Early Days",
+          chapterRoman: "Chapter I",
+          title: "Playful Teasing vs. Tender Spot",
+          situation: "A joke or banter lands a little sharper than intended—one person laughs it off on the surface while feeling a tiny pinch underneath.",
+          choices: [
+            "Say 'ouch, that one clipped a tender spot' lightly and honestly.",
+            "Own the impact without getting defensive if a joke missed.",
+            "Reset with warmth and clarify what feels playful vs. off-limits."
+          ],
+          twistA: "Defensiveness rises briefly around 'I was only joking.'",
+          twistB: "A quick, warm reset keeps trust intact without drama.",
+          twistInsight: "Humor can be a warm bridge or a polite shield. Check whether the joke was inviting closeness or dodging a real feeling.",
+          prompt: "How do we make it easy to say 'ouch' lightly without turning a small moment into a big drama?"
+        },
+        {
+          id: "s05",
+          code: "05",
+          chapter: "Settling In",
+          chapterRoman: "Chapter II",
+          title: "Shared Tabs & Half-Finished Plans",
+          situation: "Too many open tabs, half-planned weekends, and small errands piling up turn a relaxed evening into low-grade friction.",
+          choices: [
+            "Pick one small thing to finish together and drop the rest tonight.",
+            "Protect real rest time instead of turning downtime into logistics.",
+            "Divide tasks by current energy rather than strict 50/50 tallying."
+          ],
+          twistA: "Both of you feel stretched thin at the exact same moment.",
+          twistB: "Setting one clear stop-time lets everyone actually exhale.",
+          twistInsight: "When you're both stretched thin, 'who did more' is rarely the real issue—it's that neither of you feels off the clock.",
+          prompt: "What is one thing we can let go of or finish simply tonight so we can actually exhale?"
+        },
+        {
+          id: "s06",
+          code: "06",
+          chapter: "Settling In",
+          chapterRoman: "Chapter II",
+          title: "Parallel Lives in the Same Room",
+          situation: "You're side by side—scrolling, working, or zoning out—yet feeling strangely distant even though nobody is mad.",
+          choices: [
+            "Ask for ten minutes of undistracted presence before drifting back.",
+            "Choose comfortable quiet on purpose rather than half-present scrolling.",
+            "Name the quiet distance gently without guilt or blame."
+          ],
+          twistA: "Quiet looks like distance to one; talking feels like noise to the other.",
+          twistB: "A brief, warm check-in bridges the room easily.",
+          twistInsight: "Being in the same room isn't the same as meeting there. Choose either true side-by-side rest or genuine connection—not half-and-half.",
+          prompt: "Right now, do we need quiet side-by-side rest, or a few minutes of undivided attention?"
+        },
+        {
+          id: "s07",
+          code: "07",
+          chapter: "Settling In",
+          chapterRoman: "Chapter II",
+          title: "Money, Timing & Trade-Offs",
+          situation: "One of you wants to spend, book, or commit now; the other wants to wait, price-check, or keep cushion first.",
+          choices: [
+            "Separate the emotional urge from the numbers before deciding.",
+            "Look for a middle pace that respects both cushion and momentum.",
+            "Honour caution without calling it fear, and excitement without calling it recklessness."
+          ],
+          twistA: "Security and freedom tug in two different directions.",
+          twistB: "You uncover a shared value underneath two different timelines.",
+          twistInsight: "Money disagreements are often safety vs. momentum in disguise. Translate what the 'yes' or 'no' is actually protecting.",
+          prompt: "What is my 'yes' or 'no' actually trying to protect—security, momentum, ease, or autonomy?"
+        },
+        {
+          id: "s08",
+          code: "08",
+          chapter: "Settling In",
+          chapterRoman: "Chapter II",
+          title: "Bringing Outside Stress Home",
+          situation: "Work, family, or life outside the relationship leaves one person snappy, quiet, or drained—and the other absorbs the weather.",
+          choices: [
+            "Give a clear heads-up ('I'm at 20% battery tonight, not mad at you').",
+            "Ask explicitly for space or comfort instead of expecting mind-reading.",
+            "Avoid taking every sigh personally while checking in kindly."
+          ],
+          twistA: "Irritation leaks onto the person closest at hand.",
+          twistB: "Naming outside pressure early keeps 'us' separate from 'the storm.'",
+          twistInsight: "You don't have to carry outside storms alone, nor dump them without warning. Name the weather so your partner isn't guessing.",
+          prompt: "How can I give a clearer heads-up when my outside battery is low so you don't have to guess?"
+        },
+        {
+          id: "s09",
+          code: "09",
+          chapter: "The Crucible",
+          chapterRoman: "Chapter III",
+          title: "The Loop We Keep Running",
+          situation: "A small disagreement turns into the same familiar argument—one person pushes for resolution now, the other shuts down or pulls back.",
+          choices: [
+            "Call out the loop itself instead of arguing the surface topic.",
+            "Take a timed cool-down with a clear, agreed return time.",
+            "Slow down tone and pacing before either person feels cornered."
+          ],
+          twistA: "Urgency meets shutdown and the real topic gets lost.",
+          twistB: "Pausing the loop lets both nervous systems settle enough to listen.",
+          twistInsight: "The fight isn't the topic on the table—it's the moment both nervous systems stop feeling safe enough to be heard.",
+          prompt: "What happens right before the loop starts, and what signal can we use to slow it down early?"
+        },
+        {
+          id: "s10",
+          code: "10",
+          chapter: "The Crucible",
+          chapterRoman: "Chapter III",
+          title: "A Boundary That Changes the Shape",
+          situation: "One person sets or holds a firmer boundary around time, space, honesty, or habits that stretches the other's comfort zone.",
+          choices: [
+            "State the boundary clearly and kindly without lecturing or punishing.",
+            "Listen to the grief or friction it brings up without folding.",
+            "Renegotiate practical details where fair while keeping core honesty."
+          ],
+          twistA: "A boundary feels unfamiliar at first even when it is healthy.",
+          twistB: "Clearer lines reduce quiet resentment over time.",
+          twistInsight: "A healthy boundary isn't a wall meant to hurt—it's the honest line that lets you stay present without resentment.",
+          prompt: "Where am I holding a silent resentment because I haven't named a boundary—or resisting a boundary because it feels unfamiliar?"
+        },
+        {
+          id: "s11",
+          code: "11",
+          chapter: "The Crucible",
+          chapterRoman: "Chapter III",
+          title: "When Apologies Feel Hollow",
+          situation: "Words are said, yet trust still feels bruised because a pattern repeated or one person felt rushed past the repair.",
+          choices: [
+            "Focus on specific changed behavior over the next week rather than neat speeches.",
+            "Ask what concrete step would help rebuild trust at a steady pace.",
+            "Stay patient with the repair timeline without turning it into punishment."
+          ],
+          twistA: "Rushing past repair leaves tender spots unaddressed.",
+          twistB: "Small, consistent proofs match words with action.",
+          twistInsight: "Repair isn't a magic reset button—it's a sequence of small, consistent proofs that match the words.",
+          prompt: "What does meaningful repair look like in action over the next week—not just in words?"
+        },
+        {
+          id: "s12",
+          code: "12",
+          chapter: "The Crucible",
+          chapterRoman: "Chapter III",
+          title: "For Ourselves, For Each Other",
+          situation: "You reach a fork where staying true to your own inner growth requires honesty that could shake the comfort of 'how things have always been.'",
+          choices: [
+            "Speak your truth with warmth and steadiness rather than urgency.",
+            "Leave room for their honest reaction without rushing closure.",
+            "Choose integrity that honours both who you are becoming and who you share space with."
+          ],
+          twistA: "Growth shifts old roles and asks for brave, tender honesty.",
+          twistB: "Honest selfhood can still make room for genuine connection.",
+          twistInsight: "Real love doesn't ask you to shrink until you disappear—it asks whether your growth can still make room for each other.",
+          prompt: "How can I stay true to my own inner growth while still showing up with care and honesty for us?"
+        }
+      ];
+
+      const DEBRIEF_QUESTIONS = [
+        {
+          label: "Moment of Resonance",
+          prompt: "Which card felt most true to how the two of you actually navigate real life—and why?"
+        },
+        {
+          label: "Gentle Friction",
+          prompt: "Where did your ratings or instincts diverge most, and what did that reveal about what each of you values?"
+        },
+        {
+          label: "For Ourselves & Each Other",
+          prompt: "What is one personal habit or boundary you want to tend for yourself that will also help you show up better for each other?"
+        }
+      ];
+
+      const MINDFUL_PRACTICES = [
+        {
+          title: "Pause Before Filling the Gap",
+          body: "When a message is short or a mood shifts, notice the first story your mind writes before treating it as fact."
+        },
+        {
+          title: "Hold Both Sides Without Scorekeeping",
+          body: "Being honest about your own needs and caring for your partner's perspective can exist in the same breath."
+        },
+        {
+          title: "Small Repairs Over Grand Speeches",
+          body: "A calm tone, a named boundary, or a curious question after a rough moment often does more than a long debate."
+        }
+      ];
+
+      const FIELD_GUIDE_SECTIONS = [
+        {
+          id: "welcome",
+          jumpLabel: "Welcome & Ethos",
+          pages: "Pages 1–2",
+          title: "Welcome & The Ethos",
+          subtitle: "Inner Work Lab • For ourselves can still be for each other",
+          summary:
+            "Relationships rarely drift in a single dramatic moment. More often, they shift through unexamined assumptions, crowded schedules, old reflexes, and conversations put off until tension builds. RES offers a grounded space to notice what happens between two people—and inside each person—when everyday moments carry real weight.",
+          ethos:
+            "For ourselves can still be for each other. Tending to your own clarity, boundaries, and honesty doesn't have to pull you away from someone you care about; done with care, it makes room for cleaner, kinder connection.",
+          shadowmendNote:
+            "The Shadowmend Note: When a prompt touches older attachment patterns, protective shut-down, or deep-rooted tender spots, treat this companion as a gentle mirror rather than a diagnostic test. If a topic feels heavy, pause or use a support move before diving deeper.",
+          items: [
+            {
+              id: "fg-w1",
+              kicker: "Page 1 • Studio Imprint",
+              heading: "Inner Work Lab",
+              body: "Built for reflective connection—pairing the 48-card tabletop deck and 24-page physical Field Guide with this mobile-friendly digital companion."
+            },
+            {
+              id: "fg-w2",
+              kicker: "Page 2 • Guiding Thread",
+              heading: "Selfhood & Connection Together",
+              body: "Showing up honestly for yourself and showing up thoughtfully for another person belong in the same conversation."
+            }
+          ]
+        },
+        {
+          id: "play",
+          jumpLabel: "How to Play",
+          pages: "Pages 3–4",
+          title: "How to Play RES",
+          subtitle: "Shared or two-phone modes, pacing & 4-step round flow",
+          summary:
+            "Run all twelve scenarios in one sitting, move chapter by chapter across evenings, or pull a single card for a calm check-in.",
+          items: [
+            {
+              id: "fg-p1",
+              kicker: "Page 3 • Mode 01",
+              heading: "One Shared Phone / Tabletop",
+              body: "Sit with the physical cards or shared screen, using the privacy handoff between turns so ratings and personal notes stay unhurried."
+            },
+            {
+              id: "fg-p2",
+              kicker: "Page 3 • Mode 02",
+              heading: "Two Separate Phones",
+              body: "Log your ratings and reflections on your own screen, then compare or read averages aloud at the end for a shared verdict."
+            },
+            {
+              id: "fg-p3",
+              kicker: "Page 4 • Round Steps 1–2",
+              heading: "Read & Choose Honestly",
+              body: "Read the scenario and subtext without rushing, then select or shape the response truest to how you actually respond—not the 'textbook' answer."
+            },
+            {
+              id: "fg-p4",
+              kicker: "Page 4 • Round Steps 3–4",
+              heading: "Second Take & Support Cards",
+              body: "Reveal the Second Take / Twist to reframe hidden assumptions, and play a support move anytime tension rises or a loop starts."
+            }
+          ]
+        },
+        {
+          id: "rules",
+          jumpLabel: "Ground Rules",
+          pages: "Pages 5–6",
+          title: "Ground Rules & Common Traps",
+          subtitle: "Agreements for candid, un-defensive conversation",
+          summary:
+            "Keep the tone warm and curious so neither player feels put on trial or scored.",
+          items: [
+            {
+              id: "fg-r1",
+              kicker: "Page 5 • Agreement",
+              heading: "Curiosity Over Scorekeeping",
+              body: "Explore patterns together rather than building a case for who is right or keeping a tally of 'wins.'"
+            },
+            {
+              id: "fg-r2",
+              kicker: "Page 5 • Agreement",
+              heading: "No Mind-Reading & Right to Pause",
+              body: "Ask what a silence or choice meant instead of filling in the blanks automatically, and pause anytime tone tightens."
+            },
+            {
+              id: "fg-r3",
+              kicker: "Page 6 • Trap",
+              heading: "Performing 'The Good Answer'",
+              body: "Watch for picking what sounds polished rather than what actually happened inside you in that moment."
+            },
+            {
+              id: "fg-r4",
+              kicker: "Page 6 • Trap",
+              heading: "Fixing Too Fast & All-or-Nothing Labels",
+              body: "Let feelings be heard before problem-solving, and avoid turning one tired evening into a permanent label."
+            }
+          ]
+        },
+        {
+          id: "ch1",
+          jumpLabel: "Ch. I Early Days",
+          pages: "Pages 7–10",
+          title: "Chapter I — Early Days",
+          subtitle: "First impressions, spark, pacing & unspoken rules (Scenarios 01–04)",
+          summary:
+            "Early momentum, reading cues, and building trust without rushing certainty or leaving silent standards unstated.",
+          items: SCENARIOS.slice(0, 4).map((sc) => ({
+            id: sc.id,
+            kicker: `${sc.chapterRoman} • Card ${sc.code}`,
+            heading: sc.title,
+            body: sc.situation,
+            twist: sc.twistInsight,
+            prompt: sc.prompt
+          }))
+        },
+        {
+          id: "ch2",
+          jumpLabel: "Ch. II Settling In",
+          pages: "Pages 11–14",
+          title: "Chapter II — Settling In",
+          subtitle: "Routines, domestic rhythm, money & outside stress (Scenarios 05–08)",
+          summary:
+            "Everyday logistics, shared mental load, rest, and staying warm when real-life responsibilities pile up.",
+          items: SCENARIOS.slice(4, 8).map((sc) => ({
+            id: sc.id,
+            kicker: `${sc.chapterRoman} • Card ${sc.code}`,
+            heading: sc.title,
+            body: sc.situation,
+            twist: sc.twistInsight,
+            prompt: sc.prompt
+          }))
+        },
+        {
+          id: "ch3",
+          jumpLabel: "Ch. III The Crucible",
+          pages: "Pages 15–18",
+          title: "Chapter III — The Crucible",
+          subtitle: "Loops, boundaries, repair & growth under pressure (Scenarios 09–12)",
+          summary:
+            "Recurring friction, nervous-system overload, honest boundaries, and rebuilding trust when repair has felt slow or bruised.",
+          items: SCENARIOS.slice(8, 12).map((sc) => ({
+            id: sc.id,
+            kicker: `${sc.chapterRoman} • Card ${sc.code}`,
+            heading: sc.title,
+            body: sc.situation,
+            twist: sc.twistInsight,
+            prompt: sc.prompt
+          }))
+        },
+        {
+          id: "support",
+          jumpLabel: "Support Moves",
+          pages: "Pages 19–20",
+          title: "Support Cards & Repair Moves",
+          subtitle: "Reset, listening, perspective & ownership tools",
+          summary:
+            "Six grounded moves available anytime during play to steady tone, clarify needs, or invite a cleaner reset.",
+          items: SUPPORT_MOVES.map((m) => ({
+            id: m.id,
+            kicker: `Support • ${m.tag}`,
+            heading: m.name,
+            body: m.desc
+          }))
+        },
+        {
+          id: "debrief",
+          jumpLabel: "Debrief & Verdict",
+          pages: "Pages 21–24",
+          title: "Debrief, Verdict & Closing",
+          subtitle: "Closing well, reading your verdict & Inner Work Lab sign-off",
+          summary:
+            "Close every run—whether you finished all twelve scenarios or paused after a chapter—with warmth, perspective, and one small carry-forward.",
+          items: [
+            {
+              id: "fg-d1",
+              kicker: "Page 21 • Three-Step Close",
+              heading: "Ending Without Lingering Tension",
+              body: "Share: (1) One thing that surprised me, (2) One thing I appreciate, and (3) One small carry-forward for the next few days."
+            },
+            {
+              id: "fg-d2",
+              kicker: "Page 22 • Verdict Lens",
+              heading: "Reading Your Verdict",
+              body: "Your verdict is a conversation snapshot rather than a grade—use gaps and high-resonance moments to talk about what matters most."
+            },
+            {
+              id: "fg-d3",
+              kicker: "Pages 23–24 • Inner Work Lab",
+              heading: "For Ourselves Can Still Be For Each Other",
+              body: "Thank you for making space for honest self-awareness and healthier shared connection with Inner Work Lab."
+            }
+          ]
+        }
+      ];
+
+      /* =======================================================================
+         PERSISTENCE (localStorage for Digital Field Guide Bookmarks & Notes)
+         ======================================================================= */
+      function loadGuideStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { bookmarks: [], notes: {} };
+          const parsed = JSON.parse(raw);
+          return {
+            bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+            notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {}
+          };
+        } catch (_) {
+          return { bookmarks: [], notes: {} };
+        }
+      }
+
+      function saveGuideStorage(guideStore) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(guideStore));
+        } catch (_) {
+          // Ignore storage quota / restricted mode errors gracefully
+        }
+      }
+
+      /* =======================================================================
+         APPLICATION STATE
+         ======================================================================= */
+      function createDefaultEntries() {
+        return SCENARIOS.map(() => ({
+          choiceIdx: 0,
+          twistRevealed: false,
+          activeSupportId: "",
+          playerA: { rating: 6, secondTake: false, secondRating: 6, note: "" },
+          playerB: { rating: 6, secondTake: false, secondRating: 6, note: "" }
+        }));
+      }
+
+      function createDefaultSectionOpenState() {
+        const map = {};
+        FIELD_GUIDE_SECTIONS.forEach((s) => {
+          map[s.id] = true;
+        });
+        return map;
+      }
+
+      function createFreshState() {
+        return {
+          theme: "alabaster",
+          screen: "opening",
+          playMode: "shared",
+          playerA: { name: "Player A", season: "", emblem: "compass" },
+          playerB: { name: "Player B", season: "", emblem: "tide" },
+          currentRound: 0,
+          activePlayer: "A",
+          handoffLock: false,
+          showSecondTakeHelp: false,
+          noteOpen: { A: false, B: false },
+          entries: createDefaultEntries(),
+          readAloudActive: false,
+          readAloudAvgA: 6,
+          readAloudAvgB: 6,
+          // Digital Field Guide state
+          guideJump: "all",
+          guideSearch: "",
+          guideOnlyBookmarks: false,
+          guideSectionOpen: createDefaultSectionOpenState(),
+          guideStore: loadGuideStorage()
+        };
+      }
+
+      let state = createFreshState();
+      let toastTimer = null;
+
+      function applyTheme(themeId) {
+        const valid = THEMES.some((t) => t.id === themeId) ? themeId : "alabaster";
+        state.theme = valid;
+        document.documentElement.setAttribute("data-theme", valid);
+      }
+
+      function esc(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getPlayerName(key) {
+        const raw = key === "B" ? state.playerB.name : state.playerA.name;
+        const trimmed = (raw || "").trim();
+        return trimmed || (key === "B" ? "Player B" : "Player A");
+      }
+
+      function getEmblem(id) {
+        return EMBLEMS.find((e) => e.id === id) || EMBLEMS[0];
+      }
+
+      function getEffectiveScore(pEntry) {
+        if (!pEntry) return 6;
+        return pEntry.secondTake ? Number(pEntry.secondRating) : Number(pEntry.rating);
+      }
+
+      function isRoundLogged(entry) {
+        return Boolean(entry && entry.playerA && entry.playerB);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("visible");
+        }, 2200);
+      }
+
+      /* =======================================================================
+         VERDICT CALCULATION & SHAREABLE QR GENERATOR
+         ======================================================================= */
+      function computeVerdictData() {
+        let sumA = 0;
+        let sumB = 0;
+        let secondTakeCount = 0;
+
+        state.entries.forEach((item) => {
+          sumA += getEffectiveScore(item.playerA);
+          sumB += getEffectiveScore(item.playerB);
+          if (item.playerA.secondTake) secondTakeCount += 1;
+          if (item.playerB.secondTake) secondTakeCount += 1;
+        });
+
+        const count = SCENARIOS.length || 1;
+        const loggedAvgA = sumA / count;
+        const loggedAvgB = sumB / count;
+
+        const useReadAloud = state.playMode === "two-phones" && state.readAloudActive;
+        const avgA = useReadAloud
+          ? Math.min(10, Math.max(1, Number(state.readAloudAvgA) || loggedAvgA))
+          : loggedAvgA;
+        const avgB = useReadAloud
+          ? Math.min(10, Math.max(1, Number(state.readAloudAvgB) || loggedAvgB))
+          : loggedAvgB;
+
+        const sharedAvg = (avgA + avgB) / 2;
+        const gap = Math.abs(avgA - avgB);
+
+        let verdictTitle = "Steady Ground & Honest Tuning";
+        let verdictSummary =
+          "Your scores point to a thoughtful connection with room to keep listening closely as seasons shift.";
+
+        if (sharedAvg >= 7.8 && gap <= 1.4) {
+          verdictTitle = "High Resonance & Shared Rhythm";
+          verdictSummary =
+            "You both experienced strong alignment across the arc while keeping differences in perspective easy to hold.";
+        } else if (gap > 2.2) {
+          verdictTitle = "Distinct Perspectives Worth Comparing";
+          verdictSummary =
+            "Your overall averages sit noticeably apart—a helpful invitation to compare which moments felt very different for each of you.";
+        } else if (sharedAvg < 5.5) {
+          verdictTitle = "Tender Terrain & Honest Friction";
+          verdictSummary =
+            "Several cards surfaced real tension or fatigue—useful signal for naming what needs care, space, or repair right now.";
+        }
+
+        const nameA = getPlayerName("A");
+        const nameB = getPlayerName("B");
+
+        const writeupA = {
+          heading:
+            avgA >= 7
+              ? `${nameA} leaned into warmth & openness`
+              : avgA >= 5
+              ? `${nameA} held a balanced, measured view`
+              : `${nameA} felt tender or stretched in key spots`,
+          text: state.playerA.season.trim()
+            ? `Averaging ${avgA.toFixed(1)}/10 (${state.playerA.season.trim()}). Notice which moments asked for your voice versus your patience.`
+            : `Averaging ${avgA.toFixed(1)}/10 across the simulation. Notice which moments asked for your voice versus your patience.`
+        };
+
+        const writeupB = {
+          heading:
+            avgB >= 7
+              ? `${nameB} leaned into warmth & openness`
+              : avgB >= 5
+              ? `${nameB} held a balanced, measured view`
+              : `${nameB} felt tender or stretched in key spots`,
+          text: state.playerB.season.trim()
+            ? `Averaging ${avgB.toFixed(1)}/10 (${state.playerB.season.trim()}). Notice which moments asked for your voice versus your patience.`
+            : `Averaging ${avgB.toFixed(1)}/10 across the simulation. Notice which moments asked for your voice versus your patience.`
+        };
+
+        return {
+          loggedAvgA,
+          loggedAvgB,
+          avgA,
+          avgB,
+          sharedAvg,
+          gap,
+          secondTakeCount,
+          verdictTitle,
+          verdictSummary,
+          writeupA,
+          writeupB
+        };
+      }
+
+      function buildQrMatrix(text) {
+        const clean = String(text || "https://innerworklab.com/res").slice(0, 120);
+        const size = 21;
+        const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function drawFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[rr][cc] = inBox && (border || core);
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          grid[6][i] = i % 2 === 0;
+          grid[i][6] = i % 2 === 0;
+        }
+
+        let hash = 2166136261;
+        for (let i = 0; i < clean.length; i++) {
+          hash ^= clean.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const inTopLeft = r <= 7 && c <= 7;
+            const inTopRight = r <= 7 && c >= size - 8;
+            const inBottomLeft = r >= size - 8 && c <= 7;
+            const onTiming = r === 6 || c === 6;
+            if (inTopLeft || inTopRight || inBottomLeft || onTiming) continue;
+
+            const mix =
+              ((hash >>> ((r * 5 + c) % 24)) ^
+                (clean.charCodeAt((r * size + c) % clean.length) * 31) ^
+                (r * 13 + c * 7)) >>>
+              0;
+            grid[r][c] = (mix % 3) === 0;
+          }
+        }
+
+        return grid;
+      }
+
+      function renderQrSvg(text, sizePx = 144) {
+        const matrix = buildQrMatrix(text);
+        const n = matrix.length;
+        const rects = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c]) {
+              rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="var(--qr-dark)" />`);
+            }
+          }
+        }
+        return `
+          <svg
+            width="${sizePx}"
+            height="${sizePx}"
+            viewBox="-1 -1 ${n + 2} ${n + 2}"
+            shape-rendering="crispEdges"
+            role="img"
+            aria-label="Shareable session QR code"
+          >
+            <rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="var(--qr-light)" />
+            ${rects.join("")}
+          </svg>
+        `;
+      }
+
+      function getSharePayloadText(verdictData) {
+        const nameA = getPlayerName("A");
+        const nameB = getPlayerName("B");
+        const baseUrl =
+          typeof window !== "undefined" && window.location && window.location.href.startsWith("http")
+            ? window.location.href.split("#")[0]
+            : "https://innerworklab.com/res";
+
+        if (!verdictData) {
+          return `${baseUrl}#res-invite:${encodeURIComponent(nameA)}+${encodeURIComponent(nameB)}`;
+        }
+
+        const summary = [
+          `RES Verdict: ${verdictData.verdictTitle}`,
+          `${nameA} ${verdictData.avgA.toFixed(1)}`,
+          `${nameB} ${verdictData.avgB.toFixed(1)}`,
+          `Shared ${verdictData.sharedAvg.toFixed(1)}/10`
+        ].join(" | ");
+
+        return `${baseUrl}#res-score:${encodeURIComponent(summary)}`;
+      }
+
+      function renderQrShareCard(verdictData) {
+        const payload = getSharePayloadText(verdictData);
+        const heading = verdictData ? "Share Run Summary & Verdict" : "Invite Partner via QR Code";
+        const caption = verdictData
+          ? "Scan or copy this compact summary to revisit or share your scores and verdict."
+          : "Scan or share this code to open the RES companion run together.";
+
+        return `
+          <section class="card stack-md" data-qr-card>
+            <div>
+              <span class="eyebrow">Companion Share</span>
+              <h3 class="serif-heading" style="font-size:21px;margin:4px 0 0;">${esc(heading)}</h3>
+            </div>
+            <div class="qr-box">
+              <div class="qr-frame">${renderQrSvg(payload, 144)}</div>
+              <div class="stack-sm" style="flex:1;min-width:0;">
+                <p class="muted-note" style="margin:0;">${esc(caption)}</p>
+                <div
+                  class="surface-box soft-caption"
+                  style="word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:10px 12px;"
+                >${esc(payload)}</div>
+                <div class="row-gap">
+                  <button type="button" class="btn btn-ghost" data-copy-qr style="padding:8px 14px;font-size:12px;">
+                    Copy Share Link / Summary
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function mountQrShareCard(container, verdictData) {
+        const copyBtn = container.querySelector("[data-copy-qr]");
+        copyBtn?.addEventListener("click", () => {
+          const text = getSharePayloadText(verdictData);
+          let copied = false;
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (_) {
+            copied = false;
+          }
+          showToast(copied ? "Copied to clipboard" : "Share string ready");
+        });
+      }
+
+      /* =======================================================================
+         SHARED CHROME: THEME SWATCHES & TOP BAR
+         ======================================================================= */
+      function renderThemeSwatches() {
+        return `
+          <div class="swatch-grid" role="group" aria-label="Colour palette">
+            ${THEMES.map((t) => {
+              const active = state.theme === t.id;
+              return `
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-theme-id="${esc(t.id)}"
+                  aria-pressed="${active}"
+                >
+                  <span class="swatch-dots" aria-hidden="true">
+                    ${t.dots
+                      .map((hex) => `<span class="swatch-dot" style="background:${hex};"></span>`)
+                      .join("")}
+                  </span>
+                  <span>${esc(t.label)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function bindThemeSwatches(container) {
+        container.querySelectorAll("[data-theme-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyTheme(btn.getAttribute("data-theme-id"));
+            render();
+          });
+        });
+      }
+
+      function renderTopBar() {
+        const steps = [
+          { id: "setup", label: "1. Setup" },
+          { id: "play", label: "2. Play & Ledger" },
+          { id: "verdict", label: "3. Verdict" },
+          { id: "guide", label: "Field Guide" }
+        ];
+
+        return `
+          <header class="top-bar">
+            <button type="button" class="brand-link" id="brandHomeBtn" title="Return to Opening Screen">
+              <span style="font-size:15px;font-weight:600;letter-spacing:0.15em;">RES</span>
+              <span class="soft-caption" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;">
+                Inner Work Lab
+              </span>
+            </button>
+
+            <nav class="step-nav" aria-label="Companion navigation">
+              ${steps
+                .map((s) => {
+                  const isAct = state.screen === s.id;
+                  return `
+                    <button
+                      type="button"
+                      class="step-pill ${isAct ? "active" : ""}"
+                      data-nav-screen="${s.id}"
+                    >
+                      ${esc(s.label)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </nav>
+          </header>
+        `;
+      }
+
+      function bindTopBar(rootEl) {
+        rootEl.querySelector("#brandHomeBtn")?.addEventListener("click", () => {
+          state.screen = "opening";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        rootEl.querySelectorAll("[data-nav-screen]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-nav-screen");
+            if (target === "setup" || target === "play" || target === "verdict" || target === "guide") {
+              state.screen = target;
+              state.handoffLock = false;
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 1: OPENING HERO WITH FUSED EMBLEM
+         ======================================================================= */
+      function renderOpeningScreen(root) {
+        const fusedLogoSvg = `
+          <svg
+            class="fused-logo-svg"
+            viewBox="0 0 240 190"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Fused RES and Inner Work Lab emblem"
+          >
+            <circle cx="120" cy="95" r="78" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <circle cx="120" cy="95" r="71" stroke="var(--border-soft)" stroke-width="0.9" stroke-dasharray="2.5 4.5" />
+            <circle cx="98" cy="95" r="35" stroke="var(--accent-primary)" stroke-width="2.1" />
+            <circle cx="142" cy="95" r="35" stroke="var(--accent-secondary)" stroke-width="2.1" />
+            <line x1="120" y1="60" x2="120" y2="130" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 3" />
+            <circle cx="120" cy="95" r="6" fill="var(--accent-primary-soft)" stroke="var(--ink-primary)" stroke-width="1.2" />
+          </svg>
+        `;
+
+        root.innerHTML = `
+          <section class="opening-hero">
+            ${fusedLogoSvg}
+            <div class="opening-title-block">
+              <h1 class="opening-res-wordmark">RES</h1>
+              <p class="opening-subtitle">Relationship Experience Simulation</p>
+              <span class="opening-imprint">INNER WORK LAB</span>
+              <p class="opening-ethos">“For ourselves can still be for each other.”</p>
+            </div>
+
+            <div class="row-gap" style="margin-top:26px;justify-content:center;">
+              <button type="button" id="beginRunBtn" class="btn btn-primary" style="padding:13px 28px;font-size:14.5px;border-radius:14px;">
+                Begin Run →
+              </button>
+              <button type="button" id="openGuideFromOpeningBtn" class="btn btn-ghost" style="padding:13px 22px;font-size:14px;border-radius:14px;">
+                Open Field Guide
+              </button>
+            </div>
+
+            <div style="margin-top:24px;width:100%;max-width:460px;">
+              ${renderThemeSwatches()}
+            </div>
+          </section>
+        `;
+
+        bindThemeSwatches(root);
+
+        root.querySelector("#beginRunBtn")?.addEventListener("click", () => {
+          state.screen = "setup";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        root.querySelector("#openGuideFromOpeningBtn")?.addEventListener("click", () => {
+          state.screen = "guide";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 2: SETUP & CHARACTER ID BADGES
+         ======================================================================= */
+      function renderEmblemPicker(playerKey) {
+        const selectedId = playerKey === "A" ? state.playerA.emblem : state.playerB.emblem;
+        const selClass = playerKey === "A" ? "selected-a" : "selected-b";
+        return `
+          <div>
+            <span class="field-label">Character ID Badge</span>
+            <div class="avatar-grid" role="group" aria-label="Player ${playerKey} Character ID badge">
+              ${EMBLEMS.map((em) => {
+                const isSel = em.id === selectedId;
+                return `
+                  <button
+                    type="button"
+                    class="avatar-btn ${isSel ? selClass : ""}"
+                    data-player="${playerKey}"
+                    data-emblem="${em.id}"
+                    aria-pressed="${isSel}"
+                  >
+                    ${em.svg}
+                    <span>${esc(em.label)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSetupScreen(root) {
+        const embA = getEmblem(state.playerA.emblem);
+        const embB = getEmblem(state.playerB.emblem);
+
+        root.innerHTML = `
+          ${renderTopBar()}
+          <div class="stack-lg">
+            <section class="card stack-md">
+              <div>
+                <span class="eyebrow">Session Setup • Inner Work Lab</span>
+                <h2 class="serif-heading" style="font-size:25px;margin:4px 0 0;">Play Mode &amp; Palette</h2>
+              </div>
+
+              <div class="field-grid two-col">
+                <button
+                  type="button"
+                  id="modeSharedBtn"
+                  class="surface-box"
+                  style="text-align:left;cursor:pointer;border-color:${
+                    state.playMode === "shared" ? "var(--accent-primary)" : "var(--border-soft)"
+                  };background:${state.playMode === "shared" ? "var(--accent-primary-soft)" : "var(--bg-surface)"};"
+                >
+                  <div style="font-weight:600;font-size:14px;">Shared Mode (One Screen)</div>
+                  <p class="muted-note" style="margin:4px 0 0;">
+                    Sit together with one device and a privacy handoff between turns so draft ratings and notes stay shielded.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  id="modeTwoBtn"
+                  class="surface-box"
+                  style="text-align:left;cursor:pointer;border-color:${
+                    state.playMode === "two-phones" ? "var(--accent-secondary)" : "var(--border-soft)"
+                  };background:${state.playMode === "two-phones" ? "var(--accent-secondary-soft)" : "var(--bg-surface)"};"
+                >
+                  <div style="font-weight:600;font-size:14px;">Two-Phone Mode</div>
+                  <p class="muted-note" style="margin:4px 0 0;">
+                    Log independently on two phones, then compare or read averages aloud at the end for a unified verdict.
+                  </p>
+                </button>
+              </div>
+
+              <div class="stack-xs" style="padding-top:4px;">
+                <span class="field-label" style="margin:0;">Theme Palette</span>
+                ${renderThemeSwatches()}
+              </div>
+            </section>
+
+            <section class="card stack-md">
+              <div class="row-gap" style="color:var(--accent-primary);">
+                ${embA.svg}
+                <span class="eyebrow" style="margin:0;">Perspective A • ${esc(embA.label)}</span>
+              </div>
+              ${renderEmblemPicker("A")}
+              <div class="field-grid two-col">
+                <div>
+                  <label class="field-label" for="nameAInput">Name or Alias</label>
+                  <input id="nameAInput" class="text-input" type="text" maxlength="40" value="${esc(state.playerA.name)}" placeholder="e.g., Rowan" />
+                </div>
+                <div>
+                  <label class="field-label" for="seasonAInput">Current Life Season (Optional)</label>
+                  <input id="seasonAInput" class="text-input" type="text" maxlength="80" value="${esc(state.playerA.season)}" placeholder="e.g., seeking steady grounding" />
+                </div>
+              </div>
+            </section>
+
+            <section class="card stack-md">
+              <div class="row-gap" style="color:var(--accent-secondary);">
+                ${embB.svg}
+                <span class="eyebrow" style="color:var(--accent-secondary);margin:0;">Perspective B • ${esc(embB.label)}</span>
+              </div>
+              ${renderEmblemPicker("B")}
+              <div class="field-grid two-col">
+                <div>
+                  <label class="field-label" for="nameBInput">Name or Alias</label>
+                  <input id="nameBInput" class="text-input" type="text" maxlength="40" value="${esc(state.playerB.name)}" placeholder="e.g., Wren" />
+                </div>
+                <div>
+                  <label class="field-label" for="seasonBInput">Current Life Season (Optional)</label>
+                  <input id="seasonBInput" class="text-input" type="text" maxlength="80" value="${esc(state.playerB.season)}" placeholder="e.g., open, honest, curious" />
+                </div>
+              </div>
+            </section>
+
+            <section class="surface-box shadowmend-box stack-xs">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-secondary);">
+                The Shadowmend Imprint Note
+              </div>
+              <p class="muted-note" style="margin:0;color:var(--ink-primary);">
+                For deeper attachment &amp; inner-child patterns that surface during play, pair RES with <strong>The Shadowmend</strong> reflection notes or pause whenever either of you needs quiet space.
+              </p>
+            </section>
+
+            ${renderQrShareCard(null)}
+
+            <div class="row-between">
+              <button type="button" id="backToOpeningBtn" class="btn btn-ghost">← Opening</button>
+              <button type="button" id="startSimBtn" class="btn btn-primary" style="padding:12px 24px;">
+                Start Simulation →
+              </button>
+            </div>
+          </div>
+        `;
+
+        bindTopBar(root);
+        bindThemeSwatches(root);
+        mountQrShareCard(root, null);
+
+        root.querySelector("#modeSharedBtn")?.addEventListener("click", () => {
+          state.playMode = "shared";
+          state.handoffLock = false;
+          render();
+        });
+        root.querySelector("#modeTwoBtn")?.addEventListener("click", () => {
+          state.playMode = "two-phones";
+          state.handoffLock = false;
+          render();
+        });
+
+        root.querySelectorAll(".avatar-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pKey = btn.getAttribute("data-player");
+            const emId = btn.getAttribute("data-emblem");
+            if (pKey === "A") state.playerA.emblem = emId;
+            if (pKey === "B") state.playerB.emblem = emId;
+            render();
+          });
+        });
+
+        root.querySelector("#nameAInput")?.addEventListener("input", (e) => {
+          state.playerA.name = e.target.value;
+        });
+        root.querySelector("#seasonAInput")?.addEventListener("input", (e) => {
+          state.playerA.season = e.target.value;
+        });
+        root.querySelector("#nameBInput")?.addEventListener("input", (e) => {
+          state.playerB.name = e.target.value;
+        });
+        root.querySelector("#seasonBInput")?.addEventListener("input", (e) => {
+          state.playerB.season = e.target.value;
+        });
+
+        root.querySelector("#backToOpeningBtn")?.addEventListener("click", () => {
+          state.screen = "opening";
+          render();
+        });
+        root.querySelector("#startSimBtn")?.addEventListener("click", () => {
+          state.screen = "play";
+          state.handoffLock = false;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 3: GAMEPLAY, SECOND TAKE / TWIST, SUPPORT MOVES & LEDGER
+         ======================================================================= */
+      function renderPlayScreen(root) {
+        const roundIdx = state.currentRound;
+        const scenario = SCENARIOS[roundIdx];
+        const entry = state.entries[roundIdx];
+        const nameA = getPlayerName("A");
+        const nameB = getPlayerName("B");
+        const embA = getEmblem(state.playerA.emblem);
+        const embB = getEmblem(state.playerB.emblem);
+
+        if (state.playMode === "shared" && state.handoffLock) {
+          const nextName = state.activePlayer === "B" ? nameB : nameA;
+          const nextEmb = state.activePlayer === "B" ? embB : embA;
+          const nextColor = state.activePlayer === "B" ? "var(--accent-secondary)" : "var(--accent-primary)";
+
+          root.innerHTML = `
+            ${renderTopBar()}
+            <section class="card stack-md" style="text-align:center;padding:40px 24px;">
+              <div style="color:${nextColor};display:flex;justify-content:center;">${nextEmb.svg}</div>
+              <span class="eyebrow" style="color:${nextColor};">Privacy Handoff • Card ${scenario.code} of 12</span>
+              <h2 class="serif-heading" style="font-size:26px;margin:0;">Pass to ${esc(nextName)}</h2>
+              <p class="muted-note" style="max-width:390px;margin:0 auto;">
+                Your ratings and notes stay shielded until you open your turn.
+              </p>
+              <div style="padding-top:6px;">
+                <button type="button" id="openTurnBtn" class="btn btn-primary" style="background:${nextColor};border-color:${nextColor};padding:12px 24px;">
+                  Open ${esc(nextName)}'s Turn
+                </button>
+              </div>
+            </section>
+          `;
+          bindTopBar(root);
+          root.querySelector("#openTurnBtn")?.addEventListener("click", () => {
+            state.handoffLock = false;
+            render();
+          });
+          return;
+        }
+
+        const activeKey = state.activePlayer === "B" ? "playerB" : "playerA";
+        const activeName = state.activePlayer === "B" ? nameB : nameA;
+        const activeEmb = state.activePlayer === "B" ? embB : embA;
+        const activeAccent = state.activePlayer === "B" ? "var(--accent-secondary)" : "var(--accent-primary)";
+        const pEntry = entry[activeKey];
+        const isNoteRevealed = Boolean(state.noteOpen[state.activePlayer]);
+        const activeSupport = SUPPORT_MOVES.find((m) => m.id === entry.activeSupportId) || null;
+
+        const chapters = [
+          { name: "Early Days", range: [0, 3], sub: "01–04" },
+          { name: "Settling In", range: [4, 7], sub: "05–08" },
+          { name: "The Crucible", range: [8, 11], sub: "09–12" }
+        ];
+
+        root.innerHTML = `
+          ${renderTopBar()}
+          <div class="stack-lg">
+            <section class="card stack-sm">
+              <div class="chapter-tabs">
+                ${chapters
+                  .map((ch) => {
+                    const isAct = roundIdx >= ch.range[0] && roundIdx <= ch.range[1];
+                    return `
+                      <button
+                        type="button"
+                        class="chapter-btn ${isAct ? "active" : ""}"
+                        data-start-round="${ch.range[0]}"
+                      >
+                        <span class="ch-title">${esc(ch.name)}</span>
+                        <span class="ch-sub">Cards ${esc(ch.sub)}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+
+              <div class="round-dots" role="group" aria-label="Scenario cards">
+                ${SCENARIOS.map((sc, idx) => {
+                  const isCur = idx === roundIdx;
+                  const logged = isRoundLogged(state.entries[idx]);
+                  return `
+                    <button
+                      type="button"
+                      class="round-num-btn ${isCur ? "current" : ""} ${logged ? "logged" : ""}"
+                      data-round="${idx}"
+                      title="Card ${sc.code}: ${esc(sc.title)}"
+                    >
+                      ${sc.code}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+
+            <section class="card stack-md">
+              <div class="row-between">
+                <span class="eyebrow">${esc(scenario.chapterRoman)} — ${esc(scenario.chapter)} • Card ${scenario.code}</span>
+                <button type="button" id="toggleTwistBtn" class="btn btn-ghost" style="padding:6px 13px;font-size:12px;">
+                  ${entry.twistRevealed ? "Hide Second Take / Twist" : "Reveal Second Take / Twist"}
+                </button>
+              </div>
+
+              <h2 class="serif-heading" style="font-size:25px;margin:0;">${esc(scenario.title)}</h2>
+              <p style="margin:0;font-size:14.5px;color:var(--ink-primary);">${esc(scenario.situation)}</p>
+
+              <div class="stack-xs">
+                <span class="field-label" style="margin:0;">Choose a Response Direction</span>
+                ${scenario.choices
+                  .map((chText, cIdx) => {
+                    const picked = entry.choiceIdx === cIdx;
+                    return `
+                      <button
+                        type="button"
+                        class="choice-btn ${picked ? "picked" : ""}"
+                        data-choice-idx="${cIdx}"
+                        aria-pressed="${picked}"
+                      >
+                        ${esc(chText)}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+
+              ${
+                entry.twistRevealed
+                  ? `
+                <div class="surface-box stack-sm" style="background:var(--accent-secondary-soft);border-color:var(--accent-secondary);">
+                  <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-secondary);">
+                    Second Take / Twist Insight
+                  </div>
+                  <p style="margin:0;font-size:13.5px;font-style:italic;color:var(--ink-primary);">
+                    “${esc(scenario.twistInsight)}”
+                  </p>
+                  <div class="field-grid two-col" style="padding-top:4px;">
+                    <div class="soft-caption" style="color:var(--ink-secondary);">
+                      <strong>Shift A:</strong> ${esc(scenario.twistA)}
+                    </div>
+                    <div class="soft-caption" style="color:var(--ink-secondary);">
+                      <strong>Shift B:</strong> ${esc(scenario.twistB)}
+                    </div>
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+
+              <div class="surface-box" style="border-left:3px solid var(--accent-primary);">
+                <div style="font-size:12px;font-weight:600;color:var(--ink-primary);margin-bottom:3px;">Reflection Prompt</div>
+                <p class="muted-note" style="margin:0;color:var(--ink-primary);">${esc(scenario.prompt)}</p>
+              </div>
+
+              <div class="stack-xs" style="padding-top:4px;">
+                <div class="row-between">
+                  <span class="field-label" style="margin:0;">Support Moves (Play Anytime)</span>
+                  ${
+                    entry.activeSupportId
+                      ? `<button type="button" id="clearSupportBtn" class="btn btn-ghost" style="padding:4px 10px;font-size:11px;">Clear Move</button>`
+                      : ""
+                  }
+                </div>
+                <div class="support-chip-grid">
+                  ${SUPPORT_MOVES.map((mv) => {
+                    const isSel = entry.activeSupportId === mv.id;
+                    return `
+                      <button
+                        type="button"
+                        class="support-move-btn ${isSel ? "active" : ""}"
+                        data-support-id="${esc(mv.id)}"
+                        aria-pressed="${isSel}"
+                      >
+                        <span style="font-size:12.5px;font-weight:600;">${esc(mv.name)}</span>
+                        <span class="soft-caption" style="font-size:11px;">${esc(mv.tag)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${
+                  activeSupport
+                    ? `
+                  <div class="surface-box" style="margin-top:6px;border-left:3px solid var(--accent-secondary);">
+                    <div style="font-size:12.5px;font-weight:600;color:var(--accent-secondary);">${esc(activeSupport.name)}</div>
+                    <p class="muted-note" style="margin:3px 0 0;color:var(--ink-primary);">${esc(activeSupport.desc)}</p>
+                  </div>
+                `
+                    : ""
+                }
+              </div>
+            </section>
+
+            <section class="card stack-md">
+              <div class="row-between">
+                <div class="row-gap" style="color:${activeAccent};">
+                  ${activeEmb.svg}
+                  <div>
+                    <h3 class="serif-heading" style="font-size:20px;margin:0;color:var(--ink-primary);">${esc(activeName)}'s Reflection &amp; Score</h3>
+                    <span class="soft-caption">1–10 personal alignment &amp; steadiness (5 = neutral)</span>
+                  </div>
+                </div>
+
+                <div class="row-gap" style="gap:6px;">
+                  <button
+                    type="button"
+                    class="switch-player-btn btn ${state.activePlayer === "A" ? "btn-primary" : "btn-ghost"}"
+                    data-p="A"
+                    style="padding:7px 13px;font-size:12px;"
+                  >
+                    ${esc(nameA)}
+                  </button>
+                  <button
+                    type="button"
+                    class="switch-player-btn btn ${state.activePlayer === "B" ? "btn-secondary" : "btn-ghost"}"
+                    data-p="B"
+                    style="padding:7px 13px;font-size:12px;"
+                  >
+                    ${esc(nameB)}
+                  </button>
+                </div>
+              </div>
+
+              <div class="surface-box stack-xs">
+                <div class="row-between">
+                  <label class="field-label" for="ratingSlider" style="margin:0;">Initial Rating</label>
+                  <strong style="font-size:16px;color:${activeAccent};">${pEntry.rating} / 10</strong>
+                </div>
+                <input
+                  id="ratingSlider"
+                  class="rating-slider"
+                  type="range"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="${pEntry.rating}"
+                />
+                <div class="row-between soft-caption">
+                  <span>1 • Strained</span>
+                  <span>5 • Neutral</span>
+                  <span>10 • Aligned</span>
+                </div>
+              </div>
+
+              <div class="surface-box stack-sm">
+                <div class="row-between">
+                  <div>
+                    <div style="font-size:13px;font-weight:600;">Second Take Re-Rating</div>
+                    <div class="soft-caption">Optional adjustment after revealing the twist or support move</div>
+                  </div>
+                  <button
+                    type="button"
+                    id="secondTakeToggleBtn"
+                    class="btn ${pEntry.secondTake ? "btn-secondary" : "btn-ghost"}"
+                    style="padding:7px 13px;font-size:12px;"
+                  >
+                    ${pEntry.secondTake ? "Second Take Active" : "Add Second Take"}
+                  </button>
+                </div>
+
+                ${
+                  pEntry.secondTake
+                    ? `
+                  <div style="padding-top:8px;border-top:1px solid var(--border-soft);" class="stack-xs">
+                    <div class="row-between">
+                      <label class="field-label" for="secondSlider" style="margin:0;color:var(--accent-secondary);">Second Take Rating</label>
+                      <strong style="font-size:16px;color:var(--accent-secondary);">${pEntry.secondRating} / 10</strong>
+                    </div>
+                    <input
+                      id="secondSlider"
+                      class="rating-slider"
+                      type="range"
+                      min="1"
+                      max="10"
+                      step="1"
+                      value="${pEntry.secondRating}"
+                    />
+                  </div>
+                `
+                    : ""
+                }
+              </div>
+
+              <div class="surface-box stack-xs">
+                <div class="row-between">
+                  <label class="field-label" for="noteInput" style="margin:0;">Peekable Note (${esc(activeName)})</label>
+                  <button type="button" id="peekNoteBtn" class="btn btn-ghost" style="padding:5px 11px;font-size:12px;">
+                    ${isNoteRevealed ? "Hide Note" : "Peek / Write Note"}
+                  </button>
+                </div>
+
+                ${
+                  isNoteRevealed
+                    ? `
+                  <input
+                    id="noteInput"
+                    class="text-input"
+                    type="text"
+                    maxlength="160"
+                    value="${esc(pEntry.note)}"
+                    placeholder="Jot a quiet note or what shifted for you..."
+                  />
+                `
+                    : `
+                  <div class="soft-caption" style="padding:6px 2px;">
+                    ${
+                      pEntry.note.trim()
+                        ? "Note saved — tap Peek / Write Note to view or edit."
+                        : "Note hidden — tap Peek / Write Note to jot a private line."
+                    }
+                  </div>
+                `
+                }
+              </div>
+            </section>
+
+            <div class="row-between">
+              <button type="button" id="prevRoundBtn" class="btn btn-ghost" ${roundIdx === 0 ? "disabled" : ""}>
+                ← Previous Card
+              </button>
+              <div class="row-gap">
+                ${
+                  roundIdx < SCENARIOS.length - 1
+                    ? `<button type="button" id="nextRoundBtn" class="btn btn-primary">Next Card →</button>`
+                    : ""
+                }
+                <button type="button" id="finishVerdictBtn" class="btn btn-secondary">
+                  Verdict &amp; Debrief →
+                </button>
+              </div>
+            </div>
+
+            <section class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <span class="eyebrow">Session Ledger</span>
+                  <h3 class="serif-heading" style="font-size:20px;margin:3px 0 0;">12-Card Log</h3>
+                </div>
+                <span class="soft-caption">* indicates Second Take score</span>
+              </div>
+
+              <div class="stack-xs">
+                ${state.entries
+                  .map((item, idx) => {
+                    const sc = SCENARIOS[idx];
+                    const effA = getEffectiveScore(item.playerA);
+                    const effB = getEffectiveScore(item.playerB);
+                    const hasNote = item.playerA.note.trim() || item.playerB.note.trim();
+                    return `
+                      <div class="ledger-row">
+                        <div style="min-width:190px;flex:1;">
+                          <div style="font-weight:600;font-size:13px;">${sc.code}. ${esc(sc.title)}</div>
+                          <div class="soft-caption">
+                            ${esc(sc.chapter)}
+                            ${item.activeSupportId ? " • Support played" : ""}
+                            ${hasNote ? " • Note saved" : ""}
+                          </div>
+                        </div>
+                        <div class="row-gap" style="gap:6px;">
+                          <span class="score-chip" style="color:var(--accent-primary);">
+                            ${esc(nameA)}: ${effA}/10${item.playerA.secondTake ? "*" : ""}
+                          </span>
+                          <span class="score-chip" style="color:var(--accent-secondary);">
+                            ${esc(nameB)}: ${effB}/10${item.playerB.secondTake ? "*" : ""}
+                          </span>
+                          <button type="button" class="btn btn-ghost jump-round-btn" data-jump="${idx}" style="padding:5px 10px;font-size:11px;">
+                            Open
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </section>
+          </div>
+        `;
+
+        bindTopBar(root);
+
+        root.querySelectorAll(".chapter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.currentRound = Number(btn.getAttribute("data-start-round")) || 0;
+            render();
+          });
+        });
+
+        root.querySelectorAll(".round-num-btn, .jump-round-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const attr = btn.hasAttribute("data-round") ? "data-round" : "data-jump";
+            state.currentRound = Number(btn.getAttribute(attr)) || 0;
+            render();
+          });
+        });
+
+        root.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            entry.choiceIdx = Number(btn.getAttribute("data-choice-idx")) || 0;
+            render();
+          });
+        });
+
+        root.querySelector("#toggleTwistBtn")?.addEventListener("click", () => {
+          entry.twistRevealed = !entry.twistRevealed;
+          render();
+        });
+
+        root.querySelectorAll(".support-move-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-support-id") || "";
+            entry.activeSupportId = entry.activeSupportId === id ? "" : id;
+            render();
+          });
+        });
+
+        root.querySelector("#clearSupportBtn")?.addEventListener("click", () => {
+          entry.activeSupportId = "";
+          render();
+        });
+
+        root.querySelectorAll(".switch-player-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-p") === "B" ? "B" : "A";
+            const changed = state.activePlayer !== target;
+            state.activePlayer = target;
+            if (state.playMode === "shared" && changed) {
+              state.handoffLock = true;
+            }
+            render();
+          });
+        });
+
+        root.querySelector("#ratingSlider")?.addEventListener("input", (e) => {
+          pEntry.rating = Number(e.target.value);
+          render();
+        });
+
+        root.querySelector("#secondTakeToggleBtn")?.addEventListener("click", () => {
+          pEntry.secondTake = !pEntry.secondTake;
+          if (pEntry.secondTake) {
+            pEntry.secondRating = pEntry.rating;
+          }
+          render();
+        });
+
+        root.querySelector("#secondSlider")?.addEventListener("input", (e) => {
+          pEntry.secondRating = Number(e.target.value);
+          render();
+        });
+
+        root.querySelector("#peekNoteBtn")?.addEventListener("click", () => {
+          state.noteOpen[state.activePlayer] = !isNoteRevealed;
+          render();
+        });
+
+        root.querySelector("#noteInput")?.addEventListener("input", (e) => {
+          pEntry.note = e.target.value;
+        });
+
+        root.querySelector("#prevRoundBtn")?.addEventListener("click", () => {
+          if (state.currentRound > 0) {
+            state.currentRound -= 1;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        root.querySelector("#nextRoundBtn")?.addEventListener("click", () => {
+          if (state.currentRound < SCENARIOS.length - 1) {
+            state.currentRound += 1;
+            state.activePlayer = "A";
+            if (state.playMode === "shared") {
+              state.handoffLock = true;
+            }
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        root.querySelector("#finishVerdictBtn")?.addEventListener("click", () => {
+          state.screen = "verdict";
+          state.handoffLock = false;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 4: VERDICT, DEBRIEF & QR SHARING
+         ======================================================================= */
+      function renderVerdictScreen(root) {
+        const data = computeVerdictData();
+        const nameA = getPlayerName("A");
+        const nameB = getPlayerName("B");
+        const embA = getEmblem(state.playerA.emblem);
+        const embB = getEmblem(state.playerB.emblem);
+
+        root.innerHTML = `
+          ${renderTopBar()}
+          <div class="stack-lg">
+            <section class="card stack-md">
+              <div>
+                <span class="eyebrow">Simulation Verdict • Inner Work Lab</span>
+                <h2 class="serif-heading" style="font-size:26px;margin:4px 0 6px;">${esc(data.verdictTitle)}</h2>
+                <p class="muted-note" style="margin:0;font-size:14px;">${esc(data.verdictSummary)}</p>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <span class="soft-caption">Shared Trajectory Average</span>
+                  <div class="metric-val" style="color:var(--accent-primary);">${data.sharedAvg.toFixed(1)} / 10</div>
+                  <span class="soft-caption">Perspective gap: ${data.gap.toFixed(1)} pts</span>
+                </div>
+                <div class="metric-box">
+                  <div class="row-gap" style="gap:6px;color:var(--accent-primary);">
+                    ${embA.svg}
+                    <span class="soft-caption">${esc(nameA)} Average</span>
+                  </div>
+                  <div class="metric-val">${data.avgA.toFixed(1)} / 10</div>
+                  <span class="soft-caption">Logged: ${data.loggedAvgA.toFixed(1)}</span>
+                </div>
+                <div class="metric-box">
+                  <div class="row-gap" style="gap:6px;color:var(--accent-secondary);">
+                    ${embB.svg}
+                    <span class="soft-caption">${esc(nameB)} Average</span>
+                  </div>
+                  <div class="metric-val">${data.avgB.toFixed(1)} / 10</div>
+                  <span class="soft-caption">Logged: ${data.loggedAvgB.toFixed(1)}</span>
+                </div>
+              </div>
+            </section>
+
+            ${
+              state.playMode === "two-phones"
+                ? `
+              <section class="card stack-md" style="border-color:var(--accent-secondary);">
+                <div class="row-between">
+                  <div>
+                    <span class="eyebrow" style="color:var(--accent-secondary);">Two-Phone Mode</span>
+                    <h3 class="serif-heading" style="font-size:20px;margin:3px 0 0;">Read-Aloud Unified Tally</h3>
+                  </div>
+                  <button
+                    type="button"
+                    id="toggleReadAloudBtn"
+                    class="btn ${state.readAloudActive ? "btn-secondary" : "btn-ghost"}"
+                    style="padding:7px 14px;font-size:12px;"
+                  >
+                    ${state.readAloudActive ? "Using Read-Aloud Scores" : "Enter Read-Aloud Scores"}
+                  </button>
+                </div>
+                <p class="muted-note" style="margin:0;">
+                  Read your averages aloud from each phone and enter them below to combine both sides into one shared verdict.
+                </p>
+                ${
+                  state.readAloudActive
+                    ? `
+                  <div class="field-grid two-col">
+                    <div>
+                      <label class="field-label" for="readAvgA">${esc(nameA)} Score Read Aloud (1.0–10.0)</label>
+                      <input id="readAvgA" class="number-input" type="number" min="1" max="10" step="0.1" value="${state.readAloudAvgA}" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="readAvgB">${esc(nameB)} Score Read Aloud (1.0–10.0)</label>
+                      <input id="readAvgB" class="number-input" type="number" min="1" max="10" step="0.1" value="${state.readAloudAvgB}" />
+                    </div>
+                  </div>
+                `
+                    : ""
+                }
+              </section>
+            `
+                : ""
+            }
+
+            <section class="field-grid two-col">
+              <article class="card stack-xs">
+                <div class="row-gap" style="color:var(--accent-primary);">
+                  ${embA.svg}
+                  <span class="eyebrow" style="margin:0;">${esc(nameA)} • ${esc(embA.label)}</span>
+                </div>
+                <h3 class="serif-heading" style="font-size:19px;margin:0;">${esc(data.writeupA.heading)}</h3>
+                <p class="muted-note" style="margin:0;">${esc(data.writeupA.text)}</p>
+              </article>
+
+              <article class="card stack-xs">
+                <div class="row-gap" style="color:var(--accent-secondary);">
+                  ${embB.svg}
+                  <span class="eyebrow" style="color:var(--accent-secondary);margin:0;">${esc(nameB)} • ${esc(embB.label)}</span>
+                </div>
+                <h3 class="serif-heading" style="font-size:19px;margin:0;">${esc(data.writeupB.heading)}</h3>
+                <p class="muted-note" style="margin:0;">${esc(data.writeupB.text)}</p>
+              </article>
+            </section>
+
+            <section class="card stack-md">
+              <div>
+                <span class="eyebrow">Debrief Reflection</span>
+                <h3 class="serif-heading" style="font-size:21px;margin:4px 0 0;">Questions to Sit With Together</h3>
+              </div>
+              <div class="stack-sm">
+                ${DEBRIEF_QUESTIONS.map(
+                  (item) => `
+                  <div class="surface-box">
+                    <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-primary);margin-bottom:4px;">
+                      ${esc(item.label)}
+                    </div>
+                    <p style="margin:0;font-size:13.5px;color:var(--ink-primary);">${esc(item.prompt)}</p>
+                  </div>
+                `
+                ).join("")}
+              </div>
+            </section>
+
+            <section class="card stack-md">
+              <div>
+                <span class="eyebrow">For Ourselves Can Still Be For Each Other</span>
+                <h3 class="serif-heading" style="font-size:21px;margin:4px 0 0;">Grounded Carry-Forwards</h3>
+              </div>
+              <div class="stack-sm">
+                ${MINDFUL_PRACTICES.map(
+                  (p) => `
+                  <div class="surface-box">
+                    <div style="font-size:14px;font-weight:600;margin-bottom:3px;">${esc(p.title)}</div>
+                    <p class="muted-note" style="margin:0;">${esc(p.body)}</p>
+                  </div>
+                `
+                ).join("")}
+              </div>
+            </section>
+
+            ${renderQrShareCard(data)}
+
+            <div class="row-between">
+              <button type="button" id="backToLedgerBtn" class="btn btn-ghost">← Back to Play &amp; Ledger</button>
+              <button type="button" id="newRunBtn" class="btn btn-primary">New Run</button>
+            </div>
+          </div>
+        `;
+
+        bindTopBar(root);
+        mountQrShareCard(root, data);
+
+        root.querySelector("#toggleReadAloudBtn")?.addEventListener("click", () => {
+          state.readAloudActive = !state.readAloudActive;
+          if (state.readAloudActive) {
+            state.readAloudAvgA = data.loggedAvgA;
+            state.readAloudAvgB = data.loggedAvgB;
+          }
+          render();
+        });
+
+        root.querySelector("#readAvgA")?.addEventListener("input", (e) => {
+          state.readAloudAvgA = Number(e.target.value);
+          render();
+        });
+
+        root.querySelector("#readAvgB")?.addEventListener("input", (e) => {
+          state.readAloudAvgB = Number(e.target.value);
+          render();
+        });
+
+        root.querySelector("#backToLedgerBtn")?.addEventListener("click", () => {
+          state.screen = "play";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        root.querySelector("#newRunBtn")?.addEventListener("click", () => {
+          const keepTheme = state.theme;
+          const keepGuideStore = state.guideStore;
+          state = createFreshState();
+          state.guideStore = keepGuideStore;
+          applyTheme(keepTheme);
+          state.screen = "setup";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast("Started a fresh run");
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 5: DIGITAL-NATIVE FIELD GUIDE (Search, Bookmarks & Notes)
+         ======================================================================= */
+      function renderFieldGuideScreen(root) {
+        const query = (state.guideSearch || "").trim().toLowerCase();
+        const bookmarkedIds = new Set(state.guideStore.bookmarks || []);
+
+        const filteredSections = FIELD_GUIDE_SECTIONS.filter((sec) => {
+          if (state.guideJump !== "all" && sec.id !== state.guideJump) return false;
+          return true;
+        })
+          .map((sec) => {
+            const matchingItems = sec.items.filter((item) => {
+              const isBookmarked = bookmarkedIds.has(item.id);
+              if (state.guideOnlyBookmarks && !isBookmarked) return false;
+              if (!query) return true;
+              const haystack = [
+                sec.title,
+                sec.subtitle,
+                sec.summary,
+                item.kicker,
+                item.heading,
+                item.body,
+                item.twist || "",
+                item.prompt || "",
+                state.guideStore.notes[item.id] || ""
+              ]
+                .join(" ")
+                .toLowerCase();
+              return haystack.includes(query);
+            });
+
+            const secMatchesQuery =
+              !query ||
+              sec.title.toLowerCase().includes(query) ||
+              sec.subtitle.toLowerCase().includes(query) ||
+              sec.summary.toLowerCase().includes(query);
+
+            return {
+              ...sec,
+              filteredItems: matchingItems,
+              showSection:
+                matchingItems.length > 0 ||
+                (!state.guideOnlyBookmarks && !query) ||
+                (!state.guideOnlyBookmarks && secMatchesQuery)
+            };
+          })
+          .filter((sec) => sec.showSection);
+
+        root.innerHTML = `
+          ${renderTopBar()}
+          <div class="stack-lg">
+            <section class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <span class="eyebrow">Digital Companion • Inner Work Lab</span>
+                  <h2 class="serif-heading" style="font-size:26px;margin:4px 0 4px;">RES Field Guide</h2>
+                  <p class="muted-note" style="margin:0;">
+                    Quick-reference companion to your 24-page booklet—search scenarios or support moves, bookmark moments, and save personal notes locally.
+                  </p>
+                </div>
+                <span class="score-chip" style="color:var(--accent-primary);">
+                  ${bookmarkedIds.size} Bookmarked
+                </span>
+              </div>
+
+              <div class="surface-box" style="border-left:3px solid var(--accent-secondary);">
+                <p style="margin:0;font-size:13.5px;font-style:italic;color:var(--ink-primary);">
+                  “For ourselves can still be for each other.”
+                </p>
+              </div>
+            </section>
+
+            <div class="guide-sticky-bar stack-sm" aria-label="Field Guide navigation and filter">
+              <div class="field-grid two-col" style="gap:8px;">
+                <input
+                  id="guideSearchInput"
+                  class="text-input"
+                  type="search"
+                  value="${esc(state.guideSearch)}"
+                  placeholder="Search scenarios, twists, support moves, or notes..."
+                  aria-label="Search Field Guide"
+                />
+                <div class="row-gap" style="gap:8px;justify-content:flex-end;">
+                  <button
+                    type="button"
+                    id="guideBookmarkFilterBtn"
+                    class="btn ${state.guideOnlyBookmarks ? "btn-secondary" : "btn-ghost"}"
+                    style="padding:8px 13px;font-size:12px;"
+                    aria-pressed="${state.guideOnlyBookmarks}"
+                  >
+                    ${state.guideOnlyBookmarks ? "Showing Bookmarked" : "Bookmarks Only"}
+                  </button>
+                  <button
+                    type="button"
+                    id="guideExpandAllBtn"
+                    class="btn btn-ghost"
+                    style="padding:8px 12px;font-size:12px;"
+                  >
+                    Expand / Collapse
+                  </button>
+                </div>
+              </div>
+
+              <div class="guide-jump-bar" role="group" aria-label="Jump to Field Guide section">
+                <button
+                  type="button"
+                  class="guide-jump-btn ${state.guideJump === "all" ? "active" : ""}"
+                  data-guide-jump="all"
+                >
+                  All Sections
+                </button>
+                ${FIELD_GUIDE_SECTIONS.map(
+                  (sec) => `
+                  <button
+                    type="button"
+                    class="guide-jump-btn ${state.guideJump === sec.id ? "active" : ""}"
+                    data-guide-jump="${esc(sec.id)}"
+                  >
+                    ${esc(sec.jumpLabel)}
+                  </button>
+                `
+                ).join("")}
+              </div>
+            </div>
+
+            ${
+              filteredSections.length === 0
+                ? `
+              <section class="card stack-sm" style="text-align:center;padding:32px 20px;">
+                <h3 class="serif-heading" style="font-size:20px;margin:0;">No matching entries</h3>
+                <p class="muted-note" style="margin:0;">Try clearing your search filter or switching off bookmarks-only view.</p>
+                <div style="padding-top:6px;">
+                  <button type="button" id="resetGuideFiltersBtn" class="btn btn-ghost" style="padding:8px 16px;font-size:12.5px;">
+                    Reset Filters
+                  </button>
+                </div>
+              </section>
+            `
+                : filteredSections
+                    .map((sec) => {
+                      const isOpen = state.guideSectionOpen[sec.id] !== false;
+                      const itemsToRender =
+                        query || state.guideOnlyBookmarks ? sec.filteredItems : sec.items;
+
+                      return `
+                      <section class="card stack-md" id="fg-section-${esc(sec.id)}">
+                        <button
+                          type="button"
+                          class="accordion-header"
+                          data-toggle-section="${esc(sec.id)}"
+                          aria-expanded="${isOpen}"
+                        >
+                          <div>
+                            <span class="eyebrow">${esc(sec.pages)}</span>
+                            <h3 class="serif-heading" style="font-size:22px;margin:3px 0 0;">${esc(sec.title)}</h3>
+                            <div class="soft-caption" style="margin-top:2px;">${esc(sec.subtitle)}</div>
+                          </div>
+                          <span class="accordion-chevron ${isOpen ? "open" : ""}" aria-hidden="true">▼</span>
+                        </button>
+
+                        ${
+                          isOpen
+                            ? `
+                          <div class="stack-md" style="padding-top:4px;border-top:1px solid var(--border-soft);">
+                            <p style="margin:0;font-size:14px;color:var(--ink-primary);">${esc(sec.summary)}</p>
+
+                            ${
+                              sec.ethos
+                                ? `
+                              <div class="surface-box" style="border-left:3px solid var(--accent-primary);">
+                                <p style="margin:0;font-size:13.5px;font-style:italic;color:var(--ink-primary);">
+                                  ${esc(sec.ethos)}
+                                </p>
+                              </div>
+                            `
+                                : ""
+                            }
+
+                            ${
+                              sec.shadowmendNote
+                                ? `
+                              <div class="surface-box shadowmend-box">
+                                <p style="margin:0;font-size:13px;color:var(--ink-primary);">
+                                  ${esc(sec.shadowmendNote)}
+                                </p>
+                              </div>
+                            `
+                                : ""
+                            }
+
+                            <div class="guide-item-grid ${itemsToRender.length > 1 ? "two-col" : ""}">
+                              ${itemsToRender
+                                .map((item) => {
+                                  const isBm = bookmarkedIds.has(item.id);
+                                  const savedNote = state.guideStore.notes[item.id] || "";
+                                  return `
+                                  <article class="surface-box stack-sm">
+                                    <div class="row-between" style="gap:6px;">
+                                      <span style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-primary);">
+                                        ${esc(item.kicker)}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        class="bookmark-btn ${isBm ? "bookmarked" : ""}"
+                                        data-bookmark-id="${esc(item.id)}"
+                                        aria-pressed="${isBm}"
+                                      >
+                                        ${isBm ? "Saved" : "Bookmark"}
+                                      </button>
+                                    </div>
+
+                                    <h4 class="serif-heading" style="font-size:18px;margin:0;">${esc(item.heading)}</h4>
+                                    <p class="muted-note" style="margin:0;color:var(--ink-primary);">${esc(item.body)}</p>
+
+                                    ${
+                                      item.twist
+                                        ? `
+                                      <p class="muted-note" style="margin:0;font-size:12.5px;color:var(--accent-secondary);">
+                                        <strong>Second Take:</strong> “${esc(item.twist)}”
+                                      </p>
+                                    `
+                                        : ""
+                                    }
+
+                                    ${
+                                      item.prompt
+                                        ? `<p class="guide-prompt-quote">Reflection: “${esc(item.prompt)}”</p>`
+                                        : ""
+                                    }
+
+                                    <div style="padding-top:4px;">
+                                      <label class="soft-caption" style="display:block;margin-bottom:4px;" for="fg-note-${esc(item.id)}">
+                                        Personal Digital Note
+                                      </label>
+                                      <textarea
+                                        id="fg-note-${esc(item.id)}"
+                                        class="textarea-input"
+                                        data-fg-note-id="${esc(item.id)}"
+                                        placeholder="Write a personal thought or carry-forward..."
+                                      >${esc(savedNote)}</textarea>
+                                    </div>
+                                  </article>
+                                `;
+                                })
+                                .join("")}
+                            </div>
+                          </div>
+                        `
+                            : ""
+                        }
+                      </section>
+                    `;
+                    })
+                    .join("")
+            }
+
+            <div class="row-between">
+              <button type="button" id="guideBackToPlayBtn" class="btn btn-ghost">← Back to Play</button>
+              <button type="button" id="guideGoSetupBtn" class="btn btn-primary">Go to Setup →</button>
+            </div>
+          </div>
+        `;
+
+        bindTopBar(root);
+
+        root.querySelector("#guideSearchInput")?.addEventListener("input", (e) => {
+          state.guideSearch = e.target.value;
+          render();
+        });
+
+        root.querySelector("#guideBookmarkFilterBtn")?.addEventListener("click", () => {
+          state.guideOnlyBookmarks = !state.guideOnlyBookmarks;
+          render();
+        });
+
+        root.querySelector("#guideExpandAllBtn")?.addEventListener("click", () => {
+          const anyClosed = FIELD_GUIDE_SECTIONS.some((s) => state.guideSectionOpen[s.id] === false);
+          FIELD_GUIDE_SECTIONS.forEach((s) => {
+            state.guideSectionOpen[s.id] = anyClosed;
+          });
+          render();
+        });
+
+        root.querySelectorAll("[data-guide-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.guideJump = btn.getAttribute("data-guide-jump") || "all";
+            render();
+          });
+        });
+
+        root.querySelector("#resetGuideFiltersBtn")?.addEventListener("click", () => {
+          state.guideSearch = "";
+          state.guideJump = "all";
+          state.guideOnlyBookmarks = false;
+          render();
+        });
+
+        root.querySelectorAll("[data-toggle-section]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const secId = btn.getAttribute("data-toggle-section");
+            if (!secId) return;
+            const current = state.guideSectionOpen[secId] !== false;
+            state.guideSectionOpen[secId] = !current;
+            render();
+          });
+        });
+
+        root.querySelectorAll("[data-bookmark-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-bookmark-id");
+            if (!id) return;
+            const set = new Set(state.guideStore.bookmarks || []);
+            if (set.has(id)) {
+              set.delete(id);
+              showToast("Removed bookmark");
+            } else {
+              set.add(id);
+              showToast("Bookmarked in Field Guide");
+            }
+            state.guideStore.bookmarks = Array.from(set);
+            saveGuideStorage(state.guideStore);
+            render();
+          });
+        });
+
+        root.querySelectorAll("[data-fg-note-id]").forEach((ta) => {
+          ta.addEventListener("input", (e) => {
+            const id = ta.getAttribute("data-fg-note-id");
+            if (!id) return;
+            state.guideStore.notes[id] = e.target.value;
+            saveGuideStorage(state.guideStore);
+          });
+        });
+
+        root.querySelector("#guideBackToPlayBtn")?.addEventListener("click", () => {
+          state.screen = "play";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        root.querySelector("#guideGoSetupBtn")?.addEventListener("click", () => {
+          state.screen = "setup";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      /* =======================================================================
+         MAIN RENDER DISPATCHER
+         ======================================================================= */
+      function render() {
+        const root = document.getElementById("app");
+        if (!root) return;
+        applyTheme(state.theme);
+
+        if (state.screen === "opening") {
+          renderOpeningScreen(root);
+        } else if (state.screen === "setup") {
+          renderSetupScreen(root);
+        } else if (state.screen === "play") {
+          renderPlayScreen(root);
+        } else if (state.screen === "guide") {
+          renderFieldGuideScreen(root);
+        } else {
+          renderVerdictScreen(root);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", render);
+    })();
+  </script>
+</body>
+</html>
